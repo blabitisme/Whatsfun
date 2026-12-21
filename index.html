@@ -41,10 +41,6 @@ body.shot #exitShot{display:block}
 .sc-chat #listScreen{display:none}
 #chatScreen,#listScreen{position:absolute;inset:0}
 .glass{background:linear-gradient(rgba(255,255,255,var(--spec,.3)),rgba(255,255,255,0) 60%),var(--glass);border:0;box-shadow:0 0 0 .5px var(--gl,rgba(0,0,0,.13)),0 2px 9px var(--gd,rgba(0,0,0,.13)),inset 1.2px 1.2px .6px -.2px rgba(255,255,255,var(--rim,.6)),inset -1px -1px .6px -.2px rgba(255,255,255,calc(var(--rim,.6)*.55));-webkit-backdrop-filter:blur(14px) saturate(2) brightness(1.05);backdrop-filter:blur(14px) saturate(2) brightness(1.05);color:var(--ic)}
-/* v21 liquid glass */
-.back.glass,.hact.glass,.cbtn.glass,#field.glass,.hb.glass{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.10) 52%,rgba(255,255,255,.32)),var(--glass);box-shadow:0 0 0 .5px rgba(0,0,0,.17),0 5px 14px rgba(50,40,30,.11),inset 0 1.6px 1px rgba(255,255,255,.98),inset 0 -1.2px 1.4px rgba(0,0,0,.06),inset 2px 2px 5px -1px rgba(255,255,255,.9),inset -2px -3px 7px -2px rgba(120,108,96,.24),inset 0 0 12px rgba(255,255,255,.4)}
-.th-dark .back.glass,.th-dark .hact.glass,.th-dark .cbtn.glass,.th-dark #field.glass,.th-dark .hb.glass{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.02) 55%,rgba(255,255,255,.08)),var(--glass);box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 5px 14px rgba(0,0,0,.35),inset 0 1.4px 1px rgba(255,255,255,.30),inset 0 -1.2px 1.4px rgba(0,0,0,.35),inset 2px 2px 5px -1px rgba(255,255,255,.14),inset -2px -3px 7px -2px rgba(0,0,0,.4)}
-#mic,#send,.hb.sol{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 56%,rgba(255,255,255,.1));box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 5px 13px rgba(0,0,0,.17),inset 0 1.6px 1px rgba(255,255,255,.6),inset 0 -1.5px 3px rgba(0,0,0,.16),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 0 10px rgba(255,255,255,.14)}
 #status{position:absolute;left:0;right:0;top:0;height:60px;z-index:12;color:var(--txt);pointer-events:none}
 #status .tm{position:absolute;left:26px;width:90px;top:18px;text-align:center;font-size:17px;line-height:22px;font-weight:600;pointer-events:auto}
 #status .sr{position:absolute;right:32px;top:22px;display:flex;align-items:center;gap:6.8px;height:14px;pointer-events:auto}
@@ -1140,7 +1136,7 @@ async function viaForeign(ph, H0, k) {
     const lf = ph.querySelector('.batt .fill'), cf = cl.querySelector('.batt .fill'), cb = cl.querySelector('.batt');
     if (lf && cf && cb) { const w = lf.style.width; cb.style.background = 'linear-gradient(90deg,' + getComputedStyle(lf).backgroundColor + ' ' + w + ',rgba(120,120,128,.55) ' + w + ')'; cf.style.display = 'none'; }
     const css = [...document.querySelectorAll('style')].map(t => t.textContent).join('\n');
-    const lgs = [...ph.querySelectorAll('.glass')], cgs = [...cl.querySelectorAll('.glass')];
+    const lgs = [], cgs = [];
     lgs.forEach((el, i) => {
       const o = glassOverlay(el), t = cgs[i]; if (!o || !t) return;
       if (getComputedStyle(el).position === 'static') t.style.position = 'relative';
@@ -1161,7 +1157,7 @@ async function viaForeign(ph, H0, k) {
       cm.setAttribute('style', (cm.getAttribute('style') || '') + ';-webkit-mask-image:' + u + ';mask-image:' + u + ';-webkit-mask-size:' + MW + 'px ' + MH + 'px;mask-size:' + MW + 'px ' + MH + 'px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat');
     }
     const W = Math.round(393 * k), Hh = Math.round(H0 * k);
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + Hh + '"><foreignObject x="0" y="0" width="' + W + '" height="' + Hh + '"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:393px;height:' + H0 + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0"><style><![CDATA[' + css + '\n.glass{box-shadow:none!important}]]></style>' + new XMLSerializer().serializeToString(cl) + '</div></foreignObject></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + Hh + '"><foreignObject x="0" y="0" width="' + W + '" height="' + Hh + '"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:393px;height:' + H0 + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0"><style><![CDATA[' + css + '\n*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}]]></style>' + new XMLSerializer().serializeToString(cl) + '</div></foreignObject></svg>';
     const im = new Image();
     await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
     const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
@@ -2300,5 +2296,13 @@ document.addEventListener('click', e => {
   if (document.fonts) document.fonts.ready.then(tight);
 })();
 </script>
+<style>
+/* tanpa liquid glass: warna solid + shadow abu-abu seperti Chatter iMessage */
+#phone{--shd:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.07),0 3px 10px rgba(0,0,0,.12)}
+#phone .glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shd)}
+#phone.th-dark .glass{background:#1f1f21;box-shadow:0 0 0 .5px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.45)}
+#phone .back>svg{display:block;flex:none;transform:none;margin:0}
+#phone #mic,#phone #send,#phone .hb.sol{background-image:none;box-shadow:var(--shd)}
+</style>
 </body>
 </html>
