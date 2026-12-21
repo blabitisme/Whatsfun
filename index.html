@@ -917,7 +917,12 @@ function metaHTML(m) {
 }
 function spacer(m) { const px = 18 + (m.edited ? 31 : 0) + (m.time || '').length * 4.7 + (m.from === 'me' && m.status ? (m.status === 'sent' ? 12 : 16) : 0); return '<span class="sp" style="width:' + (px / 15).toFixed(2) + 'em"></span>'; }
 function gcol(n) { let x = 0; String(n || '').split('').forEach(ch => { x = (x * 31 + ch.charCodeAt(0)) % 997; }); return GNAMES[x % GNAMES.length]; }
-function quoteHTML(m) { if (m.sq) return sqHTML(m); return m.quote ? '<div class="q" data-f="quote"><b>' + esc(m.quoteName || (m.from === 'me' ? S.name : 'You')) + '</b><span>' + esc(m.quote) + '</span></div>' : ''; }
+function quoteHTML(m) {
+  if (m.sq) return sqHTML(m);
+  if (!m.quote) return '';
+  const n = m.quoteName || (m.from === 'me' ? S.name : 'You');
+  return '<div class="q sq" style="--sqc:' + (n === 'You' ? '#C0283C' : '#81563F') + '"><div class="sqt"><b>' + esc(n) + '</b><div class="sqs"><span data-f="quote">' + esc(m.quote) + '</span></div></div></div>';
+}
 function rxHTML(m) { return m.react ? '<span class="rx">' + esc(m.react) + '</span>' : ''; }
 /* photo tail = the picture itself: real pixels of the edge (seamless) + the edge column stretched outwards, same dark overlay as the photo */
 function edgeCols(im, left, n, w, hh) {
@@ -2270,5 +2275,30 @@ document.addEventListener('click', e => {
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 </style>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});</script>
+<style>
+#phone:not(.th-dark) .them .bub>.q.sq{background:#F5F5F5}#phone:not(.th-dark) .me .bub>.q.sq{background:#DAF2D2}
+.bub>.q.sq{margin:calc(5.5px - .57em) calc(3.5px - .8em) 5px;border-radius:15px}
+.q.sq .sqs span{min-width:0;line-height:1.38;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+</style>
+<script>
+/* bubble teks panjang: lebar mengikuti baris terpanjang */
+(() => {
+  function tight() {
+    document.querySelectorAll('#msgs .bub').forEach(b => {
+      const tx = b.querySelector(':scope>.tx'), sp = b.querySelector(':scope>.sp');
+      if (!tx || !sp || b.querySelector(':scope>.q,:scope>.flp,:scope>.gn') || /\b(pic|xl|xf|xo|del|call)\b/.test(b.className)) return;
+      b.style.width = '';
+      const br = b.getBoundingClientRect(); if (!b.offsetWidth) return;
+      const k = br.width / b.offsetWidth, lines = [...tx.getClientRects()];
+      if (b.offsetHeight < parseFloat(getComputedStyle(b).lineHeight) * 1.7) return;
+      const right = Math.max(...lines.concat([...sp.getClientRects()]).map(r => r.right));
+      b.style.width = Math.ceil((right - br.left) / k + parseFloat(getComputedStyle(b).paddingRight) + .5) + 'px';
+    });
+  }
+  const draw = renderMsgs;
+  renderMsgs = function () { const r = draw.apply(this, arguments); tight(); requestAnimationFrame(tight); return r; };
+  if (document.fonts) document.fonts.ready.then(tight);
+})();
+</script>
 </body>
 </html>
