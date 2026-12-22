@@ -1136,7 +1136,10 @@ async function viaForeign(ph, H0, k) {
     const lf = ph.querySelector('.batt .fill'), cf = cl.querySelector('.batt .fill'), cb = cl.querySelector('.batt');
     if (lf && cf && cb) { const w = lf.style.width; cb.style.background = 'linear-gradient(90deg,' + getComputedStyle(lf).backgroundColor + ' ' + w + ',rgba(120,120,128,.55) ' + w + ')'; cf.style.display = 'none'; }
     const css = [...document.querySelectorAll('style')].map(t => t.textContent).join('\n');
+    const SH = '.glass,.dchip,#mic,#send,.hb.sol';
+    const lAll = [...ph.querySelectorAll(SH)], cAll = [...cl.querySelectorAll(SH)];
     const lgs = [], cgs = [];
+    lAll.forEach((e, i) => { const t = cAll[i]; if (!t || !e.offsetWidth) return; const bs = getComputedStyle(e).boxShadow; if (!bs || bs === 'none') return; lgs.push(e); cgs.push(t); t.style.boxShadow = 'none'; });
     lgs.forEach((el, i) => {
       const o = glassOverlay(el), t = cgs[i]; if (!o || !t) return;
       if (getComputedStyle(el).position === 'static') t.style.position = 'relative';
@@ -2298,9 +2301,9 @@ document.addEventListener('click', e => {
 </script>
 <style>
 /* tanpa liquid glass: warna solid + shadow abu-abu seperti Chatter iMessage */
-#phone{--shd:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.07),0 3px 10px rgba(0,0,0,.12)}
+#phone{--shd:0 0 0 .5px rgba(0,0,0,.13),0 1px 6px rgba(0,0,0,.10)}
 #phone .glass{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shd)}
-#phone.th-dark .glass{background:#1f1f21;box-shadow:0 0 0 .5px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.45)}
+#phone.th-dark .glass{background:#1f1f21;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 1px 6px rgba(0,0,0,.4)}
 #phone .back>svg{display:block;flex:none;transform:none;margin:0}
 #phone #mic,#phone #send,#phone .hb.sol{background-image:none;box-shadow:var(--shd)}
 #phone #notif,#phone #menu,#phone #plus,#phone #lmenu{-webkit-backdrop-filter:none;backdrop-filter:none}
