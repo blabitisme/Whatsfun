@@ -304,7 +304,7 @@ body.shot #exitShot{display:block}
 #comp.has #mic,#comp.has #camBtn{display:none}#comp.has #send{display:flex}
 
 #menu,#plus{position:absolute;z-index:8;border-radius:22px;background:var(--menu);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 12px 44px rgba(0,0,0,.28);overflow:hidden;display:none;color:var(--txt);border:1px solid var(--gb)}
-#menu{width:244px}
+#menu{width:244px}#menu.on{max-height:728px;overflow-y:auto}
 #plus{left:16px;bottom:92px;width:236px}
 #menu.on,#plus.on{display:block}
 #menu button,#plus button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 18px;height:44px;background:none;border:0;border-bottom:1px solid var(--div);color:var(--txt);font-size:16px;white-space:nowrap;text-align:left;}
@@ -750,6 +750,7 @@ function applyTheme() {
   if (SH.tc === 'green') { co = dk ? c.b : '#D9FDD2'; ci = dk ? mix(c.b, '#000000', .2) : '#D4F2CE'; }
   else { co = c.b; ci = mix(c.b, '#000000', dk ? .2 : .04); }
   p.style.setProperty('--cso', co); p.style.setProperty('--csi', ci);
+  p.style.setProperty('--sqb', SH.tc === 'green' ? '#DAF2D2' : mix(c.b, '#000000', .06));
   let bg, sz = 'cover';
   if (SH.wallImg) bg = 'url(' + SH.wallImg + ')';
   else if (SH.wall === 'doodle') { bg = 'url(' + (dk ? WALL_D : WALL_L) + '),' + (dk ? '#0b0b0b' : '#f6f3ee'); sz = 'cover'; }
@@ -1448,6 +1449,8 @@ function buildMenu() {
   const done = () => { closeMenu(); };
   const group = S.type === 'group';
   if (view === 'main') {
+    if (i > 0) B('\u2191  Move up', () => moveItem(i, -1));
+    if (i < S.items.length - 1) B('\u2193  Move down', () => moveItem(i, 1));
     if (m.t === 'msg') {
       if (m.kind === 'photo') { B('Replace photo', () => { done(); pickFile(f => readImg(f, 1100, .82, d => { m.src = d; upd(); })); }); B(m.text ? 'Edit caption' : 'Add caption', () => { if (!m.text) m.text = 'caption'; done(); upd(); editField(i, 'text'); }); }
       else if (m.kind === 'voice') B('Edit duration', () => { done(); editField(i, 'dur'); });
@@ -1496,6 +1499,18 @@ function buildMenu() {
 }
 
 /* ---------- sheets ---------- */
+/* reorder: move one item up/down, menu stays open so it can be tapped repeatedly */
+function moveItem(i, dir) {
+  const it = S.items, m = it[i];
+  const isPh = x => x && x.t === 'msg' && x.kind === 'photo' && !x.text && !x.quote;
+  let j = i + dir; if (!m || !it[j]) return;
+  /* other messages jump over a whole photo grid instead of splitting it */
+  if (!isPh(m) && isPh(it[j])) { const side = it[j].from; while (isPh(it[j + dir]) && it[j + dir].from === side) j += dir; }
+  it.splice(i, 1); it.splice(j, 0, m); upd();
+  const el = $('#msgs').querySelector('[data-i="' + j + '"]'); if (!el) { closeMenu(); return; }
+  el.scrollIntoView({block:'nearest'});
+  openMenu(j, el.querySelector('.bub,.pg,.sk') || el);
+}
 function openSheet(title, build) {
   const sh = $('#sheet'); sh.innerHTML = '';
   const body = H('div', {class:'sh-b'});
@@ -2276,7 +2291,7 @@ document.addEventListener('click', e => {
 </style>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});</script>
 <style>
-#phone:not(.th-dark) .them .bub>.q.sq{background:#F5F5F5}#phone:not(.th-dark) .me .bub>.q.sq{background:#DAF2D2}
+#phone:not(.th-dark) .them .bub>.q.sq{background:#F5F5F5}#phone:not(.th-dark) .me .bub>.q.sq{background:var(--sqb,#DAF2D2)}
 .bub>.q.sq{margin:calc(5.5px - .57em) calc(3.5px - .8em) 5px;border-radius:15px}
 .q.sq .sqs span{min-width:0;line-height:1.38;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 </style>
