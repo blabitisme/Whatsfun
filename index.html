@@ -45,7 +45,7 @@ body.shot #exitShot{display:block}
 #status .tm{position:absolute;left:26px;width:90px;top:18px;text-align:center;font-size:17px;line-height:22px;font-weight:600;pointer-events:auto}
 #status .sr{position:absolute;right:32px;top:22px;display:flex;align-items:center;gap:6.8px;height:14px;pointer-events:auto}
 #status svg{display:block}
-.net{font-size:14px;line-height:14px;font-weight:500;white-space:nowrap}
+.net{font-size:14px;line-height:14px;font-weight:600;white-space:nowrap}
 .batt{position:relative;width:25px;height:13.5px;border-radius:4px;background:rgba(120,120,128,.55);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-right:0}
 .batt .fill{position:absolute;left:0;top:0;bottom:0;background:var(--txt);border-radius:4px 0 0 4px}
 .batt span{position:relative;font-size:12px;line-height:13.5px;font-weight:700;color:#fff;z-index:1}
@@ -292,9 +292,13 @@ body.shot #exitShot{display:block}
 .call .meta{bottom:.5em;right:.72em}
 .del{font-style:italic;color:var(--meta)}
 .del svg{display:inline-block;vertical-align:-3px;margin-right:6px}
-.rx{position:absolute;bottom:-19px;background:var(--chip);border-radius:11px;padding:2px 7px;font-size:12.5px;line-height:18px;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:3;color:#000}
-.me .rx{right:11px}.them .rx{left:11px}
+.rx{position:absolute;bottom:-14px;background:var(--chip);border-radius:13px;padding:1px 6px 2px;font-size:15px;line-height:20px;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:3;color:#000}
+.me .rx{right:12px}.them .rx{left:12px}
 
+/* blur di bawah composer, seperti WhatsApp asli */
+#botblur{position:absolute;left:0;right:0;bottom:0;height:94px;z-index:2;pointer-events:none;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(transparent,#000 32%);mask-image:linear-gradient(transparent,#000 32%)}
+.th-dark #botblur{background:rgba(0,0,0,.3)}
+#phone.sc-list #botblur,#phone.stkon #botblur{display:none}
 #comp{position:absolute;left:16px;right:16px;bottom:39px;height:41px;display:flex;align-items:center;gap:8px;z-index:4}
 .cbtn{width:41px;height:41px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
 #field{flex:1;min-width:0;height:41px;border-radius:21px;display:flex;align-items:center;padding:0 7px 0 16px;position:relative}
@@ -394,7 +398,7 @@ body.shot #capBtn,body.shot #capAll{display:flex}
 .row.me .skw{align-items:flex-end}.row.them .skw{align-items:flex-start}
 .sk{position:relative;width:128px;height:128px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sk img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.sk .rx{bottom:-17px}
+.sk .rx{bottom:-10px}
 .stkem{font-size:92px;line-height:1;display:block;pointer-events:none}
 .skm{display:inline-flex;align-items:center;gap:.3em;margin-top:3px;padding:.28em .72em;border-radius:1em;font-size:calc(var(--fs)*.667);line-height:1.3;letter-spacing:.02em;color:var(--meta);background:var(--bc);white-space:nowrap;cursor:pointer}
 .skm.rxm{margin-top:15px}
@@ -546,6 +550,7 @@ body.shot #capBtn,body.shot #capAll{display:flex}
       <div id="scroll"><div id="msgs"></div></div>
       <div id="hbar"><div class="hw"></div><div class="ht"></div></div>
       <div id="nav"></div>
+      <div id="botblur" aria-hidden="true"></div>
       <div id="comp">
         <button id="plusBtn" class="cbtn glass" aria-label="add attachment"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3v16M3 11h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         <div id="field" class="glass"><div id="inp" contenteditable="plaintext-only" role="textbox" aria-label="message"></div>
@@ -756,7 +761,6 @@ function applyTheme() {
   if (SH.wallImg) bg = 'url(' + SH.wallImg + ')';
   else if (SH.wall === 'doodle') { bg = 'url(' + (dk ? WALL_D : WALL_L) + '),' + (dk ? '#0b0b0b' : '#f6f3ee'); sz = 'cover'; }
   else bg = WALLS[SH.wall] || WALLS.plain;
-  if (SH.dim > 0) { const d = 'rgba(0,0,0,' + SH.dim / 100 + ')'; bg = 'linear-gradient(' + d + ',' + d + '),' + bg; }
   p.style.setProperty('--wallbg', bg); p.style.setProperty('--wallsz', sz);
   $('#homebar').style.background = dk ? '#fff' : '#000';
 }
@@ -921,7 +925,7 @@ function quoteHTML(m) {
   if (m.sq) return sqHTML(m);
   if (!m.quote) return '';
   const n = m.quoteName || (m.from === 'me' ? S.name : 'You');
-  return '<div class="q sq"' + (n === 'You' ? ' style="--sqc:#C0283C"' : '') + '><div class="sqt"><b>' + esc(n) + '</b><div class="sqs"><span data-f="quote">' + esc(m.quote) + '</span></div></div></div>';
+  return '<div class="q sq" style="--sqc:' + (n === 'You' ? '#C0283C' : '#81563F') + '"><div class="sqt"><b>' + esc(n) + '</b><div class="sqs"><span data-f="quote">' + esc(m.quote) + '</span></div></div></div>';
 }
 function rxHTML(m) { return m.react ? '<span class="rx">' + esc(m.react) + '</span>' : ''; }
 /* photo tail = the picture itself: real pixels of the edge (seamless) + the edge column stretched outwards, same dark overlay as the photo */
@@ -989,7 +993,7 @@ function renderMsgs() {
     const own = it[run[run.length - 1]];
     const nextIdx = run[run.length - 1] + 1, nxt = it[nextIdx];
     const sNext = same(own, nxt);
-    let gap = samePrev ? 4 : 13; if (prev && prev.t === 'msg' && prev.react) gap += 18;
+    let gap = samePrev ? 4 : 13; if (prev && prev.t === 'msg' && prev.react) gap += 14;
     const me = m.from === 'me';
     const tail = !sNext && !(run.length > 1);
     let inner = '';
@@ -1162,6 +1166,20 @@ async function viaForeign(ph, H0, k) {
       const mk = '<svg xmlns="http://www.w3.org/2000/svg" width="' + MW + '" height="' + MH + '"><path fill-rule="evenodd" d="M0 0H' + MW + 'V' + MH + 'H0Z' + holes + '"/></svg>';
       const u = "url('data:image/svg+xml," + encodeURIComponent(mk) + "')";
       cm.setAttribute('style', (cm.getAttribute('style') || '') + ';-webkit-mask-image:' + u + ';mask-image:' + u + ';-webkit-mask-size:' + MW + 'px ' + MH + 'px;mask-size:' + MW + 'px ' + MH + 'px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat');
+    }
+    /* backdrop-filter tidak ikut ke PNG: blur bawah dibuat dari salinan chat */
+    const bb = cl.querySelector('#botblur'), sc = cl.querySelector('#scroll');
+    if (ui.screen === 'chat' && !ui.stk && bb && sc) {
+      const BH = 94, top = $('#scroll').offsetTop, sh = H0 - top;
+      const copy = sc.cloneNode(true);
+      copy.style.cssText += ';top:' + (top - (H0 - BH)) + 'px;bottom:auto;height:' + sh + 'px;filter:blur(7px);z-index:0';
+      bb.appendChild(copy); bb.style.overflow = 'hidden';
+      const fade = 'linear-gradient(#000 ' + (sh - BH) + 'px,transparent ' + (sh - BH + 30) + 'px)';
+      sc.style.cssText += ';-webkit-mask-image:' + fade + ';mask-image:' + fade;
+      /* tint di atas salinan yang diblur */
+      const tint = document.createElement('div');
+      tint.setAttribute('style', 'position:absolute;left:0;top:0;right:0;bottom:0;z-index:1;background:' + getComputedStyle($('#botblur')).backgroundColor);
+      bb.appendChild(tint); bb.style.background = 'none';
     }
     const W = Math.round(393 * k), Hh = Math.round(H0 * k);
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + Hh + '"><foreignObject x="0" y="0" width="' + W + '" height="' + Hh + '"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:393px;height:' + H0 + 'px;overflow:hidden;transform:scale(' + k + ');transform-origin:0 0"><style><![CDATA[' + css + '\n*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}]]></style>' + new XMLSerializer().serializeToString(cl) + '</div></foreignObject></svg>';
@@ -1581,7 +1599,7 @@ function themeSheet() {
     const sg = H('div', {class:'grid'});
     TC.forEach(([k, col]) => sg.append(H('button', {class:'sw' + (SH.tc === k ? ' on' : ''), style:'background:' + (k === 'green' ? '#25D366' : col), 'aria-label':'color ' + k, onclick:() => { SH.tc = k; upd(); rb(); }})));
     b.append(F('sender color (bubble, ticks, mic and send button)', sg));
-    b.append(F('contact name color in replies', H('input', {type:'color', value:SH.sqc || '#5A48D5', oninput:e => { SH.sqc = e.target.value; applyTheme(); if (ui.screen === 'chat') renderMsgs(); save(); }})));
+    b.append(F('contact name color in status replies', H('input', {type:'color', value:SH.sqc || '#5A48D5', oninput:e => { SH.sqc = e.target.value; applyTheme(); if (ui.screen === 'chat') renderMsgs(); save(); }})));
     b.append(F('or pick a custom color', H('input', {type:'color', value:SH.tcc, oninput:e => { SH.tc = 'custom'; SH.tcc = e.target.value; applyTheme(); if (ui.screen === 'chat') renderMsgs(); save(); }})));
     b.append(TR('use this color in the chat list too', SH.listAcc, v => { SH.listAcc = v; upd(); rb(); }));
     const g = H('div', {class:'grid'});
@@ -1589,9 +1607,6 @@ function themeSheet() {
     b.append(F('wallpaper (same for every chat)', g));
     b.append(Btn(SH.wallImg ? 'change wallpaper photo…' : 'use your own photo as wallpaper…', () => pickFile(f => readImg(f, 1300, .8, d => { SH.wallImg = d; upd(); rb(); }))));
     if (SH.wallImg) b.append(Btn('remove wallpaper photo', () => { SH.wallImg = ''; upd(); rb(); }, 'red'));
-    const dimLb = v => 'wallpaper dimming: ' + v + '%';
-    const dimF = F(dimLb(SH.dim || 0), H('input', {type:'range', min:0, max:80, step:5, value:SH.dim || 0, style:'width:100%', oninput:e => { SH.dim = +e.target.value; dimF.firstChild.textContent = dimLb(SH.dim); applyTheme(); save(); }}));
-    b.append(dimF);
     b.append(TR('show "messages are end-to-end encrypted" notice', SH.enc, v => { SH.enc = v; upd(); rb(); }));
     b.append(Note('theme, wallpaper and text size are shared by all chats. you only set them once.'));
   });
