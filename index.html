@@ -1077,16 +1077,7 @@ function renderBar() {
 let capturing = false;
 function fit() {
   if (capturing) return;
-  const st = $('#stage'), cs = getComputedStyle(st), ph = $('#phone');
-  if (document.body.classList.contains('app') && !document.body.classList.contains('shot')) {
-    /* mode aplikasi: isi penuh layar; status bar palsu dipotong karena yang asli sudah tampil */
-    const k = st.clientWidth / 393, CROP = 50;
-    $('#wrap').style.width = st.clientWidth + 'px'; $('#wrap').style.height = st.clientHeight + 'px';
-    ph.style.height = (st.clientHeight / k + CROP) + 'px';
-    ph.style.transform = 'scale(' + k + ') translateY(-' + CROP + 'px)';
-    return;
-  }
-  ph.style.height = '';
+  const st = $('#stage'), cs = getComputedStyle(st);
   const w = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const h = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const sc = Math.min(w / 393, h / 852, 1.6);
@@ -2355,57 +2346,5 @@ document.addEventListener('click', e => {
 #phone #notif{background:rgba(255,255,255,.96)}
 #phone.th-dark #notif{background:rgba(38,38,42,.96)}
 </style>
-<style>
-/* mode aplikasi (dibuka dari homescreen) */
-body.app,body.app #app{background:#fff}
-body.app #stage{padding:0}
-body.app #wrap{box-shadow:none;border-radius:0}
-body.app:not(.tools) #bar{display:none}
-body.app:not(.shot) #homebar{display:none}
-body.app:not(.shot) #notif{top:58px}
-body.app.kb:not(.shot) #comp{bottom:8px}
-body.app.kb #botblur{height:58px}
-body.app .hnm,body.app .ltitle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-</style>
-<script>
-(() => {
-  const APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches || /[?&]app\b/.test(location.search);
-  if (!APP) return;
-  const body = document.body;
-  body.classList.add('app');
-  const close = () => { body.classList.remove('tools'); fit(); };
-  const bar = renderBar;
-  renderBar = function () {
-    bar.apply(this, arguments);
-    $('#bar').prepend(H('button', {class:'chip alt', onclick:close}, '\u2715 close'));
-  };
-  /* tahan nama kontak / judul halaman untuk memunculkan tombol edit */
-  let timer = 0, held = false, x = 0, y = 0;
-  const cancel = () => clearTimeout(timer);
-  document.addEventListener('pointerdown', e => {
-    held = false; cancel();
-    if (!e.target.closest('.hnm,.ltitle') || e.target.closest('[contenteditable]')) return;
-    x = e.clientX; y = e.clientY;
-    timer = setTimeout(() => { held = true; body.classList.add('tools'); fit(); }, 550);
-  }, true);
-  document.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); }, true);
-  document.addEventListener('pointerup', cancel, true);
-  document.addEventListener('pointercancel', cancel, true);
-  document.addEventListener('click', e => { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  /* keyboard: tinggi aplikasi mengikuti area yang terlihat */
-  const vv = window.visualViewport;
-  function sync() {
-    const kb = !!vv && typing() && window.screen.height - vv.height > 220;
-    body.classList.toggle('kb', kb);
-    $('#app').style.height = kb ? vv.height + 'px' : '';
-    window.scrollTo(0, 0); fit();
-    if (kb && ui.screen === 'chat' && document.activeElement === $('#inp')) toBottom();
-  }
-  if (vv) vv.addEventListener('resize', sync);
-  document.addEventListener('focusout', () => setTimeout(sync, 100));
-  renderBar(); fit();
-  setTimeout(() => toast('hold the contact name or page title to show the edit buttons'), 1600);
-})();
-</script>
 </body>
 </html>
