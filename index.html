@@ -217,6 +217,9 @@ body.shot #exitShot{display:block}
 .bub.pic>img{display:block;max-width:262px;max-height:340px;border-radius:var(--r)}
 .bub.pic .cap{padding:calc(.4em - 1px) .8em calc(.55em - 2px);white-space:pre-wrap}
 .bub.pic:not(.nocap)>img{border-radius:var(--r) var(--r) 0 0}
+/* caption tidak boleh melebarkan bubble: ikut lebar foto, sisanya turun ke bawah */
+.bub.pic:not(.nocap)>img{min-width:200px;object-fit:cover}
+.bub.pic .cap{width:0;min-width:100%;overflow-wrap:anywhere}
 .bub.pic.nocap{background:transparent}
 .bub.pic.nocap.tail{background:transparent}
 .bub.pic.nocap.tail::after{display:none}
