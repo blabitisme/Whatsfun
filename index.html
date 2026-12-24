@@ -1413,7 +1413,7 @@ function cropper(src, done, title) {
     const iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(V / iw, V / ih);
     let z = 1, ox = 0, oy = 0;
     const el = H('img', {alt:'cropped photo', src:src, draggable:'false'});
-    const cv = H('div', {class:'cv', style:'width:' + V + 'px;height:' + V + 'px' + (title ? ';border-radius:16px' : '')}, el);
+    const cv = H('div', {class:'cv', style:'width:' + V + 'px;height:' + V + 'px' + (title ? ';border-radius:' + (title === 'crop sticker' ? '0' : '16px') : '')}, el);
     const sl = H('input', {type:'range', min:1, max:5, step:.01, value:1, 'aria-label':'zoom', oninput:e => { z = +e.target.value; draw(); }});
     const draw = () => {
       const w = iw * base * z, h = ih * base * z;
@@ -1951,9 +1951,8 @@ function delSticker(id) {
 function makeStickerImg(dataUrl, cb) {
   const im = new Image();
   im.onload = () => {
-    const N = 360, r = 52, c = document.createElement('canvas'); c.width = c.height = N;
+    const N = 360, c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d');
-    g.beginPath(); g.moveTo(r, 0); g.arcTo(N, 0, N, N, r); g.arcTo(N, N, 0, N, r); g.arcTo(0, N, 0, 0, r); g.arcTo(0, 0, N, 0, r); g.closePath(); g.clip();
     g.drawImage(im, 0, 0, N, N);
     let d = c.toDataURL('image/webp', .9); if (d.indexOf('image/webp') < 0) d = c.toDataURL('image/png');
     cb(d);
