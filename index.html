@@ -1062,6 +1062,8 @@ function renderBar() {
     add('save screen (PNG)', () => capture(true), 'hot');
   } else {
     add('‹ chats', goList, 'alt');
+    let arm = false;
+    add('delete all chats', e => { const b = e.currentTarget; if (!arm) { arm = true; b.textContent = 'sure? tap again'; setTimeout(() => { arm = false; b.textContent = 'delete all chats'; }, 3000); return; } arm = false; clearMsgs(S); });
     add('send as: ' + (ui.sender === 'me' ? 'me (colored)' : S.name), () => { ui.sender = ui.sender === 'me' ? 'them' : 'me'; renderBar(); toast('next message is sent as ' + (ui.sender === 'me' ? 'me (colored bubble)' : S.name + ' (white bubble)')); }, ui.sender === 'me' ? 'hot' : '');
     add('theme & wallpaper', themeSheet);
     add('text', textSheet);
@@ -1279,6 +1281,10 @@ $('#lscroll').addEventListener('pointerdown', e => {
 });
 ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => $('#lscroll').addEventListener(ev, () => clearTimeout(lpT)));
 $('#lscroll').addEventListener('contextmenu', e => { const row = e.target.closest('.lrow'); if (!row) return; e.preventDefault(); lpFired = true; listMenu(row.dataset.id, row); });
+function clearMsgs(c) {
+  if (!c) return;
+  c.items = []; c.lastTime = ''; c.unread = ''; upd(); if (ui.screen === 'list') renderList(); save(); toast('all messages deleted');
+}
 function delChat(id) {
   delete store.chats[id]; store.order = store.order.filter(x => x !== id);
   if (store.cur === id) { store.cur = null; S = null; }
@@ -2002,6 +2008,9 @@ function listMenu(id, row) {
   B(c.muted ? 'Unmute notifications' : 'Mute notifications', () => { c.muted = !c.muted; upd(); });
   B(hasU ? 'Mark as read' : 'Mark as unread', () => { c.unread = hasU ? '' : '1'; upd(); });
   B('Edit contact…', () => { S = c; store.cur = id; contactSheet(); });
+  let arm = false;
+  const cl = H('button', {class:'del2', onclick:ev => { ev.stopPropagation(); if (!arm) { arm = true; cl.textContent = 'Tap again to clear'; return; } closeLMenu(); clearMsgs(c); }}, 'Clear all messages');
+  m.append(cl);
   B('Delete chat', () => { delChat(id); }, 'del2');
   m.classList.add('on');
   const ph = $('#phone').getBoundingClientRect(), sc = ph.width / 393, rr = row.getBoundingClientRect(), mh = m.offsetHeight;
