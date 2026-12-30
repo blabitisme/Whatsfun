@@ -243,6 +243,8 @@ body.shot #exitShot{display:block}
 .bub.pic.alb .pg+.meta{color:var(--meta);text-shadow:none;right:12px;bottom:6px}
 .bub.pic.alb .pg+.meta .tk{color:inherit}
 .bub.pic.alb .pg+.meta .tk.rd{color:var(--tick)}
+.bub.pic.alb.hascap{padding-bottom:0}
+.bub.pic.alb .cap{padding:6px 12px 8px;text-align:left}
 .pg .pc.hid img{filter:blur(7px);transform:scale(1.08)}
 .pg .more{font-size:44px;font-weight:400}
 .vp{width:264px;padding:.5em .8em 1.17em}
@@ -999,9 +1001,9 @@ function renderMsgs() {
     if (m.t === 'sys') { h += '<div class="schip" data-i="' + i + '" data-f="text">' + esc(m.text) + '</div>'; continue; }
     const prev = it[i - 1], next = it[i + 1];
     const samePrev = same(prev, m), sameNext = same(m, next);
-    const isPh = x => x && x.t === 'msg' && x.kind === 'photo' && !x.text && !x.quote;
+    const isPh = x => x && x.t === 'msg' && x.kind === 'photo' && !x.quote;
     let run = [i];
-    if (isPh(m)) { let j = i + 1; while (j < it.length && isPh(it[j]) && it[j].from === m.from && same(m, it[j])) { run.push(j); j++; } }
+    if (isPh(m)) { let j = i + 1; let cap = !!m.text; while (j < it.length && isPh(it[j]) && it[j].from === m.from && same(m, it[j]) && !(cap && it[j].text)) { cap = cap || !!it[j].text; run.push(j); j++; } }
     const own = it[run[run.length - 1]];
     const nextIdx = run[run.length - 1] + 1, nxt = it[nextIdx];
     const sNext = same(own, nxt);
@@ -1012,8 +1014,11 @@ function renderMsgs() {
     const gn = (group && !me && !samePrev) ? '<div class="gn" style="color:' + gcol(m.who || S.gwho) + '">' + esc(m.who || S.gwho || 'Member') + '</div>' : '';
     if (run.length > 1) {
       const extra = run.length > 4 ? run.length - 3 : 0;
+      const ck = run.find(k => it[k].text), holder = ck === undefined ? run[run.length - 1] : ck;
+      run.forEach(k => { ALB.set(it[k], it[holder]); });
+      const capH = ck === undefined ? '' : '<div class="cap" data-i="' + ck + '"><span class="tx" data-f="text">' + esc(it[ck].text) + '</span>' + spacer(own) + '</div>';
       const cells = run.slice(0, 4).map((k, n) => '<div class="pc' + (extra && n === 3 ? ' hid' : '') + '" data-i="' + k + '"><img alt="photo" src="' + it[k].src + '">' + (extra && n === 3 ? '<span class="more">+' + extra + '</span>' : '') + '</div>').join('');
-      inner = fwdWrap(own.from === 'me', '<div class="bub pic alb' + (tail ? ' tail' : '') + '"><div class="pg g' + Math.min(run.length, 4) + '">' + cells + '</div>' + metaHTML(own) + rxHTML(own) + '</div>', run[run.length - 1]);
+      inner = fwdWrap(own.from === 'me', '<div class="bub pic alb' + (capH ? ' hascap' : '') + (tail ? ' tail' : '') + '"><div class="pg g' + Math.min(run.length, 4) + '">' + cells + '</div>' + capH + metaHTML(own) + rxHTML(own) + '</div>', run[run.length - 1]);
       h += '<div class="row ' + m.from + '" data-i="' + run[run.length - 1] + '" style="margin-top:' + gap + 'px">' + inner + '</div>';
       i = run[run.length - 1]; continue;
     }
@@ -1276,6 +1281,7 @@ function editInline(el, commit, opts) {
   el.addEventListener('blur', fin, {once:true});
   el.addEventListener('keydown', e => { if (e.key === 'Enter' && (opts.single || !e.shiftKey)) { e.preventDefault(); el.blur(); } });
 }
+const ALB = new WeakMap(); /* foto -> pemegang caption albumnya */
 function editField(i, f) {
   const el = $('#msgs').querySelector('[data-i="' + i + '"] [data-f="' + f + '"]') || $('#msgs').querySelector('[data-i="' + i + '"][data-f="' + f + '"]');
   if (!el) return;
@@ -1491,7 +1497,7 @@ function buildMenu() {
     if (i > 0) B('\u2191  Move up', () => moveItem(i, -1));
     if (i < S.items.length - 1) B('\u2193  Move down', () => moveItem(i, 1));
     if (m.t === 'msg') {
-      if (m.kind === 'photo') { B('Replace photo', () => { done(); pickFile(f => readImg(f, 1100, .82, d => { m.src = d; upd(); })); }); B(m.text ? 'Edit caption' : 'Add caption', () => { if (!m.text) m.text = 'caption'; done(); upd(); editField(i, 'text'); }); }
+      if (m.kind === 'photo') { B('Replace photo', () => { done(); pickFile(f => readImg(f, 1100, .82, d => { m.src = d; upd(); })); }); { const h = ALB.get(m) || m; B(h.text ? 'Edit caption' : 'Add caption', () => { if (!h.text) h.text = 'caption'; done(); upd(); editField(S.items.indexOf(h), 'text'); }); } }
       else if (m.kind === 'voice') B('Edit duration', () => { done(); editField(i, 'dur'); });
       else if (m.kind === 'once') { B(m.opened ? 'Mark as not opened' : 'Mark as opened', () => { m.opened = !m.opened; done(); upd(); }); B('Type: ' + (m.vk === 'video' ? 'Video' : m.vk === 'voice' ? 'Voice' : 'Photo') + ' › next', () => { m.vk = m.vk === 'video' ? 'voice' : m.vk === 'voice' ? 'photo' : 'video'; done(); upd(); }); }
       else if (m.kind === 'file') { B('Edit file name', () => { done(); editField(i, 'fname'); }); B('Edit details', () => { done(); editField(i, 'fmeta'); }); }
@@ -1541,7 +1547,7 @@ function buildMenu() {
 /* reorder: move one item up/down, menu stays open so it can be tapped repeatedly */
 function moveItem(i, dir) {
   const it = S.items, m = it[i];
-  const isPh = x => x && x.t === 'msg' && x.kind === 'photo' && !x.text && !x.quote;
+  const isPh = x => x && x.t === 'msg' && x.kind === 'photo' && !x.quote;
   let j = i + dir; if (!m || !it[j]) return;
   /* other messages jump over a whole photo grid instead of splitting it */
   if (!isPh(m) && isPh(it[j])) { const side = it[j].from; while (isPh(it[j + dir]) && it[j + dir].from === side) j += dir; }
