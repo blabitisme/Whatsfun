@@ -237,6 +237,14 @@ body.shot #exitShot{display:block}
 .pg.g3 .pc:first-child{grid-row:span 2}
 .pg.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:262px}
 .pg .more{position:absolute;inset:0;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600}
+/* album 2+ foto: besar, selalu pakai bubble */
+.bub.pic.alb{width:289px;max-width:289px;padding-bottom:25px;background:var(--bc)}
+.bub.pic.alb .pg{width:100%;height:289px;gap:1px;border-radius:var(--r) var(--r) 0 0}
+.bub.pic.alb .pg+.meta{color:var(--meta);text-shadow:none;right:12px;bottom:6px}
+.bub.pic.alb .pg+.meta .tk{color:inherit}
+.bub.pic.alb .pg+.meta .tk.rd{color:var(--tick)}
+.pg .pc.hid img{filter:blur(7px);transform:scale(1.08)}
+.pg .more{font-size:44px;font-weight:400}
 .vp{width:264px;padding:.5em .8em 1.17em}
 .vp .vr{display:flex;align-items:center;gap:8px}
 .vp .pl{width:30px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;color:#666}
@@ -764,6 +772,7 @@ function applyTheme() {
   if (SH.wallImg) bg = 'url(' + SH.wallImg + ')';
   else if (SH.wall === 'doodle') { bg = 'url(' + (dk ? WALL_D : WALL_L) + '),' + (dk ? '#0b0b0b' : '#f6f3ee'); sz = 'cover'; }
   else bg = WALLS[SH.wall] || WALLS.plain;
+  p.classList.toggle('wp', !!SH.wallImg || SH.wall !== 'doodle');
   p.style.setProperty('--wallbg', bg); p.style.setProperty('--wallsz', sz);
   $('#homebar').style.background = dk ? '#fff' : '#000';
 }
@@ -992,18 +1001,19 @@ function renderMsgs() {
     const samePrev = same(prev, m), sameNext = same(m, next);
     const isPh = x => x && x.t === 'msg' && x.kind === 'photo' && !x.text && !x.quote;
     let run = [i];
-    if (isPh(m)) { let j = i + 1; while (j < it.length && run.length < 4 && isPh(it[j]) && it[j].from === m.from && same(m, it[j])) { run.push(j); j++; } }
+    if (isPh(m)) { let j = i + 1; while (j < it.length && isPh(it[j]) && it[j].from === m.from && same(m, it[j])) { run.push(j); j++; } }
     const own = it[run[run.length - 1]];
     const nextIdx = run[run.length - 1] + 1, nxt = it[nextIdx];
     const sNext = same(own, nxt);
     let gap = samePrev ? 4 : 13; if (prev && prev.t === 'msg' && prev.react) gap += 14;
     const me = m.from === 'me';
-    const tail = !sNext && !(run.length > 1);
+    const tail = !sNext;
     let inner = '';
     const gn = (group && !me && !samePrev) ? '<div class="gn" style="color:' + gcol(m.who || S.gwho) + '">' + esc(m.who || S.gwho || 'Member') + '</div>' : '';
     if (run.length > 1) {
-      const cells = run.map((k, n) => '<div class="pc" data-i="' + k + '"><img alt="photo" src="' + it[k].src + '">' + ((n === 3 && false) ? '' : '') + '</div>').join('');
-      inner = fwdWrap(own.from === 'me', '<div class="bub pic nocap' + '"><div class="pg g' + run.length + '">' + cells + '</div>' + metaHTML(own) + rxHTML(own) + '</div>', run[run.length - 1]);
+      const extra = run.length > 4 ? run.length - 3 : 0;
+      const cells = run.slice(0, 4).map((k, n) => '<div class="pc' + (extra && n === 3 ? ' hid' : '') + '" data-i="' + k + '"><img alt="photo" src="' + it[k].src + '">' + (extra && n === 3 ? '<span class="more">+' + extra + '</span>' : '') + '</div>').join('');
+      inner = fwdWrap(own.from === 'me', '<div class="bub pic alb' + (tail ? ' tail' : '') + '"><div class="pg g' + Math.min(run.length, 4) + '">' + cells + '</div>' + metaHTML(own) + rxHTML(own) + '</div>', run[run.length - 1]);
       h += '<div class="row ' + m.from + '" data-i="' + run[run.length - 1] + '" style="margin-top:' + gap + 'px">' + inner + '</div>';
       i = run[run.length - 1]; continue;
     }
@@ -1719,7 +1729,7 @@ function addSheet() {
     let armed = false;
     const clr = Btn('delete all messages (tap twice)', () => { if (!armed) { armed = true; clr.textContent = 'sure? tap again'; return; } S.items = []; S.lastTime = ''; upd(); rb(); }, 'red');
     b.append(clr);
-    b.append(Note('tap a bubble in the chat to edit text and time, switch side, change ticks, add a reaction, reply, mark Edited, insert or delete. tap the time inside a bubble to edit it directly. 2 to 4 photos sent in a row become a grid.'));
+    b.append(Note('tap a bubble in the chat to edit text and time, switch side, change ticks, add a reaction, reply, mark Edited, insert or delete. tap the time inside a bubble to edit it directly. photos sent in a row become a grid; more than 4 show +N.'));
   });
 }
 function callSheet() {
@@ -2365,6 +2375,11 @@ document.addEventListener('click', e => {
 #phone .back.glass>svg{transform:scale(.85)}
 #phone .hact.glass svg[viewBox="20 135 647 435"]{transform:scale(.75)}
 #phone .hact.glass svg[viewBox="0 0 24 24"]{transform:scale(.89)}
+/* chip tanggal: lebih panjang, sudut tidak bulat penuh */
+#phone .dchip{display:block;width:fit-content;min-width:7.95em;box-sizing:border-box;text-align:center;border-radius:.68em}
+/* dengan wallpaper: tombol header dan footer tembus warna wallpaper */
+#phone.wp .back.glass,#phone.wp .hact.glass,#phone.wp #comp .glass{background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,0) 9px,rgba(255,255,255,0) calc(100% - 9px),rgba(255,255,255,.65)),rgba(255,255,255,.34);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.07),inset 0 2px 2px -1px rgba(255,255,255,.8),inset 0 -2px 2px -1px rgba(255,255,255,.8)}
+#phone.wp.th-dark .back.glass,#phone.wp.th-dark .hact.glass,#phone.wp.th-dark #comp .glass{background:rgba(30,30,32,.45);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.16)}
 </style>
 </body>
 </html>
